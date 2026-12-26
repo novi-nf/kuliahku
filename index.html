@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KuliahKu - Jadwal Kuliah</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f2f5fa;
+  color: #26334a;
+}
+
+header {
+  background: #2457c5;
+  color: white;
+  padding: 25px 7%;
+}
+
+header h1 {
+  font-size: 28px;
+}
+
+header p {
+  margin-top: 7px;
+  opacity: .9;
+}
+
+.container {
+  max-width: 950px;
+  margin: 30px auto;
+  padding: 0 18px;
+}
+
+.card {
+  background: white;
+  padding: 22px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  box-shadow: 0 3px 12px #0000000c;
+}
+
+h2 {
+  margin-bottom: 16px;
+  font-size: 20px;
+}
+
+select, input, button {
+  padding: 11px;
+  border-radius: 7px;
+  border: 1px solid #d5dce8;
+  font-size: 14px;
+}
+
+select, input {
+  width: 100%;
+  margin-bottom: 12px;
+  background: white;
+}
+
+button {
+  background: #2457c5;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #17439e;
+}
+
+.schedule {
+  border-left: 4px solid #2457c5;
+  background: #f5f8ff;
+  padding: 15px;
+  border-radius: 7px;
+  margin-bottom: 12px;
+}
+
+.schedule h3 {
+  margin-bottom: 7px;
+}
+
+.schedule p {
+  font-size: 14px;
+  margin: 5px 0;
+}
+
+.delete {
+  background: #dc4545;
+  margin-top: 10px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #777;
+  font-size: 13px;
+}
+
+@media(max-width: 600px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>📚 KuliahKu</h1>
+  <p>Atur jadwal kuliahmu dengan lebih mudah!</p>
+</header>
+
+<div class="container">
+
+  <section class="card">
+    <h2>Selamat Datang!</h2>
+    <p>
+      Website sederhana untuk membantu mahasiswa
+      mengatur jadwal perkuliahan sehari-hari.
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>Jadwal Perkuliahan</h2>
+
+    <label for="filterHari">Pilih Hari:</label>
+
+    <select id="filterHari" onchange="tampilkanJadwal()">
+      <option value="Semua">Semua Hari</option>
+      <option>Senin</option>
+      <option>Selasa</option>
+      <option>Rabu</option>
+      <option>Kamis</option>
+      <option>Jumat</option>
+      <option>Sabtu</option>
+    </select>
+
+    <div id="daftarJadwal"></div>
+  </section>
+
+  <section class="card">
+    <h2>Tambah Jadwal Kuliah</h2>
+
+    <form id="formJadwal">
+
+      <input id="mataKuliah"
+        placeholder="Nama Mata Kuliah" required>
+
+      <input id="dosen"
+        placeholder="Nama Dosen" required>
+
+      <div class="form-grid">
+
+        <select id="hari" required>
+          <option value="">Pilih Hari</option>
+          <option>Senin</option>
+          <option>Selasa</option>
+          <option>Rabu</option>
+          <option>Kamis</option>
+          <option>Jumat</option>
+          <option>Sabtu</option>
+        </select>
+
+        <input id="jam" type="time" required>
+
+      </div>
+
+      <input id="ruangan"
+        placeholder="Nama Ruangan" required>
+
+      <button type="submit">
+        + Tambahkan Jadwal
+      </button>
+
+    </form>
+  </section>
+
+</div>
+
+<footer>
+  <p>© 2026 KuliahKu | Website Jadwal Kuliah Mahasiswa</p>
+</footer>
+
+<script>
+
+let jadwal = JSON.parse(
+  localStorage.getItem("jadwalKuliah")
+) || [
+  {
+    matkul: "Pengantar Ilmu Komputer",
+    dosen: "Dosen Pengampu",
+    hari: "Senin",
+    jam: "08:00",
+    ruang: "Ruang 1"
+  },
+  {
+    matkul: "Interaksi Manusia dan Komputer",
+    dosen: "Dosen Pengampu",
+    hari: "Rabu",
+    jam: "10:00",
+    ruang: "Ruang 2"
+  }
+];
+
+function simpan() {
+  localStorage.setItem(
+    "jadwalKuliah",
+    JSON.stringify(jadwal)
+  );
+}
+
+function tampilkanJadwal() {
+
+  const hari =
+    document.getElementById("filterHari").value;
+
+  const daftar =
+    document.getElementById("daftarJadwal");
+
+  daftar.innerHTML = "";
+
+  let hasil = jadwal
+    .filter(item =>
+      hari === "Semua" || item.hari === hari
+    )
+    .sort((a, b) =>
+      a.jam.localeCompare(b.jam)
+    );
+
+  if (hasil.length === 0) {
+    daftar.innerHTML =
+      "<p>Belum ada jadwal kuliah.</p>";
+    return;
+  }
+
+  hasil.forEach((item) => {
+
+    const index = jadwal.indexOf(item);
+
+    daftar.innerHTML += `
+      <div class="schedule">
+
+        <h3>${aman(item.matkul)}</h3>
+
+        <p>📅 ${aman(item.hari)}</p>
+        <p>🕒 ${aman(item.jam)}</p>
+        <p>👨‍🏫 ${aman(item.dosen)}</p>
+        <p>📍 ${aman(item.ruang)}</p>
+
+        <button class="delete"
+          onclick="hapusJadwal(${index})">
+          Hapus Jadwal
+        </button>
+
+      </div>
+    `;
+  });
+}
+
+function aman(teks) {
+  const div = document.createElement("div");
+  div.textContent = teks;
+  return div.innerHTML;
+}
+
+document.getElementById("formJadwal")
+.addEventListener("submit", function(e) {
+
+  e.preventDefault();
+
+  jadwal.push({
+
+    matkul:
+      document.getElementById("mataKuliah").value,
+
+    dosen:
+      document.getElementById("dosen").value,
+
+    hari:
+      document.getElementById("hari").value,
+
+    jam:
+      document.getElementById("jam").value,
+
+    ruang:
+      document.getElementById("ruangan").value
+
+  });
+
+  simpan();
+
+  this.reset();
+
+  tampilkanJadwal();
+
+  alert("Jadwal berhasil ditambahkan!");
+
+});
+
+function hapusJadwal(index) {
+
+  if (confirm("Yakin ingin menghapus jadwal ini?")) {
+
+    jadwal.splice(index, 1);
+
+    simpan();
+
+    tampilkanJadwal();
+
+  }
+}
+
+tampilkanJadwal();
+
+</script>
+
+</body>
+</html>
